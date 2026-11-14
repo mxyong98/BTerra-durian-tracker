@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}</script>
+<title>Durian Tree Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--g9:#1a3a2a;--g8:#22543d;--g7:#276749;--g6:#2f855a;--g5:#38a169;--g1:#c6f6d5;--g0:#f0fff4;--r6:#c53030;--r5:#e53e3e;--r1:#fed7d7;--r0:#fff5f5;--p6:#6b46c1;--p1:#e9d8fd;--p0:#faf5ff;--o6:#c05621;--o5:#dd6b20;--o1:#feebc8;--o0:#fffaf0;--b6:#2b6cb0;--b1:#bee3f8;--y5:#d69e2e;--y1:#fefcbf;--d9:#1a202c;--d7:#4a5568;--d6:#718096;--d4:#a0aec0;--d3:#cbd5e0;--d2:#e2e8f0;--d1:#edf2f7;--d0:#f7fafc;--w:#fff;--rad:12px;--rs:8px}
+body{font-family:'DM Sans',sans-serif;background:var(--g0);color:var(--d9);-webkit-font-smoothing:antialiased;min-height:100vh}
+.hdr{background:linear-gradient(135deg,var(--g9),var(--g7));color:#fff;padding:14px 16px;position:sticky;top:0;z-index:100;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.hdr h1{font-size:18px;font-weight:700}.hdr p{font-size:11px;opacity:.7;margin-top:1px}.hdr-row{display:flex;justify-content:space-between;align-items:center}.hdr-acts{display:flex;gap:6px}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--w);border-top:1px solid var(--d2);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -2px 8px rgba(0,0,0,.05)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px 6px;font-size:9px;font-weight:600;color:var(--d4);border:none;background:none;cursor:pointer;gap:2px;position:relative}.nb.act{color:var(--g7)}.nb .nd{position:absolute;top:4px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--r5)}
+.main{padding:14px;padding-bottom:85px;max-width:600px;margin:0 auto}
+.card{background:var(--w);border-radius:var(--rad);box-shadow:0 1px 3px rgba(0,0,0,.08);padding:14px;margin-bottom:10px}
+.ct{font-size:14px;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 14px;border-radius:var(--rs);font-size:13px;font-weight:600;border:none;cursor:pointer;font-family:inherit;transition:transform .1s}.btn:active{transform:scale(.97)}
+.bg{background:var(--g6);color:#fff}.br{background:var(--r6);color:#fff}.bp{background:var(--p6);color:#fff}.bo{background:var(--o6);color:#fff}.bbl{background:var(--b6);color:#fff}.bgr{background:var(--d1);color:var(--d7)}.bol{background:transparent;border:1.5px solid var(--d3);color:var(--d7)}.bsm{padding:5px 10px;font-size:11px}.bf{width:100%}
+.inp,.sel,.txa{width:100%;padding:9px 11px;border-radius:6px;border:1.5px solid var(--d3);font-size:14px;font-family:inherit;background:var(--w);color:var(--d9)}
+.inp:focus,.sel:focus,.txa:focus{outline:none;border-color:var(--g5);box-shadow:0 0 0 3px rgba(56,161,105,.12)}
+.txa{resize:vertical;min-height:60px}
+.lbl{display:block;font-size:11px;font-weight:600;color:var(--d6);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+.cg{display:flex;flex-wrap:wrap;gap:5px}
+.ch{padding:5px 12px;border-radius:18px;font-size:11px;font-weight:600;border:1.5px solid var(--d3);background:var(--w);color:var(--d6);cursor:pointer;transition:all .12s}
+.ch.ag{background:var(--g6);color:#fff;border-color:var(--g6)}.ch.ar{background:var(--r5);color:#fff;border-color:var(--r5)}.ch.ap{background:var(--p6);color:#fff;border-color:var(--p6)}.ch.ao{background:var(--o6);color:#fff;border-color:var(--o6)}.ch.ab{background:var(--b6);color:#fff;border-color:var(--b6)}
+.bdg{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:18px;font-size:10px;font-weight:600}
+.bh{background:var(--g1);color:var(--g8)}.bs{background:var(--r1);color:var(--r6)}.bfl{background:var(--p1);color:var(--p6)}.bfr{background:var(--o1);color:var(--o6)}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.sc{background:var(--w);border-radius:var(--rad);padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:center}
+.sn{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;line-height:1}
+.sl{font-size:10px;font-weight:600;color:var(--d6);margin-top:3px;text-transform:uppercase}
+.sr{position:relative;margin-bottom:10px}.sr input{width:100%;padding:11px 11px 11px 38px;border-radius:var(--rad);border:1.5px solid var(--d3);font-size:14px;font-family:inherit;background:var(--w)}.sr input:focus{outline:none;border-color:var(--g5)}.sri{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--d4)}
+.le2{border-radius:var(--rs);padding:11px;margin-bottom:7px;border-left:4px solid;position:relative}
+.ler{background:var(--r0);border-color:var(--r5)}.leg{background:var(--g0);border-color:var(--g5)}.lep{background:var(--p0);border-color:var(--p6)}.leo{background:var(--o0);border-color:var(--o6)}
+.la{display:flex;gap:6px;position:absolute;top:8px;right:8px}
+.lab{width:26px;height:26px;border-radius:6px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}.lab:active{transform:scale(.9)}
+.lae{background:var(--b1);color:var(--b6)}.lad{background:var(--r1);color:var(--r6)}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0}.pg img{width:100%;height:60px;object-fit:cover;border-radius:6px}
+.pu{display:flex;gap:7px;margin-top:6px}.pu button{flex:1;padding:9px;border-radius:var(--rs);border:1.5px solid var(--d3);background:var(--w);font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}.pu button:active{transform:scale(.97)}
+.zg{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:10px}
+.zb{padding:12px 6px;border-radius:var(--rs);border:2px solid var(--d2);background:var(--w);font-size:17px;font-weight:700;cursor:pointer;text-align:center;font-family:'JetBrains Mono',monospace}.zb:active{transform:scale(.95)}.zb.act{background:var(--g7);color:#fff;border-color:var(--g7)}.zb span{font-size:9px;font-weight:500;display:block;margin-top:1px;opacity:.7;font-family:'DM Sans',sans-serif}
+.bkg{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px}
+.bk{padding:9px 5px;border-radius:6px;border:1.5px solid var(--d2);background:var(--w);font-size:12px;font-weight:600;cursor:pointer;text-align:center;font-family:'JetBrains Mono',monospace}.bk:active{transform:scale(.95)}.bk.act{background:var(--g6);color:#fff;border-color:var(--g6)}.bk span{display:block;font-size:9px;opacity:.7;font-family:'DM Sans',sans-serif}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.mc{background:var(--w);border-radius:var(--rad) var(--rad) 0 0;padding:18px;width:100%;max-width:600px;max-height:85vh;overflow-y:auto;animation:sU .2s ease-out}
+@keyframes sU{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.cd{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px}
+.cb{background:var(--w);border-radius:var(--rad);padding:22px;width:100%;max-width:320px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.15)}
+.tb{display:flex;gap:4px;overflow-x:auto;margin-bottom:10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tb::-webkit-scrollbar{display:none}
+.tt{flex-shrink:0;padding:7px 13px;border-radius:18px;font-size:11px;font-weight:600;border:1.5px solid var(--d2);background:var(--w);color:var(--d6);cursor:pointer;font-family:inherit}.tt.act{background:var(--g7);color:#fff;border-color:var(--g7)}
+.tl{display:flex;align-items:center;padding:10px;background:var(--w);border-radius:var(--rs);margin-bottom:5px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:pointer;gap:10px}.tl:active{transform:scale(.99);background:var(--d0)}
+.ti{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--g8);min-width:72px}
+.tg{font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;background:var(--b1);color:var(--b6);text-transform:uppercase}
+.bb{background:rgba(255,255,255,.15);border:none;color:#fff;width:32px;height:32px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}.bb:active{background:rgba(255,255,255,.25)}
+.hi{position:absolute;width:0;height:0;overflow:hidden;opacity:0}
+.pb{height:8px;background:var(--d2);border-radius:4px;overflow:hidden}.pf{height:100%;border-radius:4px;transition:width .4s}
+.to{position:fixed;bottom:75px;left:50%;transform:translateX(-50%);background:var(--d9);color:#fff;padding:9px 18px;border-radius:18px;font-size:12px;font-weight:600;z-index:500;animation:tI .25s ease-out;box-shadow:0 4px 12px rgba(0,0,0,.2);max-width:90%;text-align:center}
+@keyframes tI{from{opacity:0;transform:translateX(-50%) translateY(15px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.em{text-align:center;padding:28px 18px;color:var(--d4);font-size:13px}
+.fg{margin-bottom:11px}
+.rg{display:flex;gap:6px;flex-wrap:wrap}
+.ro{display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:6px;border:1.5px solid var(--d3);background:var(--w);cursor:pointer;font-size:12px;font-weight:500}.ro.sel{border-color:var(--g6);background:var(--g1);color:var(--g8)}.ro input{display:none}
+.fs{border-radius:var(--rs);padding:14px;margin-bottom:10px}.fsr{background:var(--r0)}.fsg{background:var(--g0)}.fsp{background:var(--p0)}.fso{background:var(--o0)}
+.lw{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,var(--g9) 0%,var(--g7) 50%,var(--g5) 100%)}
+.lb{background:var(--w);border-radius:16px;padding:32px 24px;width:100%;max-width:360px;box-shadow:0 20px 40px rgba(0,0,0,.2)}
+.lb h1{text-align:center;font-size:22px;color:var(--g8);margin-bottom:4px}.lb p{text-align:center;font-size:12px;color:var(--d6);margin-bottom:20px}
+.ab{background:var(--r0);border:1px solid var(--r1);border-radius:var(--rs);padding:10px 12px;margin-bottom:10px;display:flex;align-items:flex-start;gap:8px;cursor:pointer}
+.rtb{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}.rtb th{background:var(--d1);padding:6px 8px;text-align:left;font-weight:700;font-size:10px;text-transform:uppercase;color:var(--d6)}.rtb td{padding:6px 8px;border-bottom:1px solid var(--d1)}
+.si{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--d1)}.si:last-child{border-bottom:none}
+.tgl{width:44px;height:24px;border-radius:12px;background:var(--d3);border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}.tgl.on{background:var(--g5)}.tgl::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--w);transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}.tgl.on::after{transform:translateX(20px)}
+.sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}.sync-on{background:#48bb78}.sync-off{background:#e53e3e}.sync-wait{background:#d69e2e;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.setup-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,var(--g9),var(--g7),var(--g5))}
+.setup-box{background:var(--w);border-radius:16px;padding:28px 22px;width:100%;max-width:420px;box-shadow:0 20px 40px rgba(0,0,0,.2)}
+.setup-box h1{font-size:20px;color:var(--g8);margin-bottom:4px;text-align:center}
+.setup-box p{font-size:12px;color:var(--d6);margin-bottom:16px;text-align:center}
+.setup-step{background:var(--d0);border-radius:var(--rs);padding:12px;margin-bottom:10px;font-size:12px;line-height:1.6}
+.setup-step strong{color:var(--g8)}
+.setup-step code{background:var(--d1);padding:1px 5px;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:11px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.23.10/babel.min.js"></script>
+<script type="text/babel">
+const{useState,useEffect,useRef,useMemo}=React;const h=React.createElement;
+
+/* ─── Firebase-aware Storage Layer ─── */
+let db=null;let fbReady=false;
+const initFirebase=(config)=>{
+  try{firebase.initializeApp(config);db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});fbReady=true;return true}catch(e){console.error('Firebase init error:',e);return false}
+};
+
+const DB={
+  // Device-local only (session, personal settings) - NEVER synced to cloud
+  getL:k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch{return null}},
+  setL:(k,v)=>{try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch{}},
+  // Firestore with localStorage fallback
+  get:async(k)=>{
+    if(fbReady){try{const doc=await db.collection('data').doc(k).get();return doc.exists?doc.data().value:null}catch(e){}}
+    try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch{return null}
+  },
+  set:async(k,v)=>{
+    try{localStorage.setItem(k,JSON.stringify(v))}catch{}
+    if(fbReady){try{await db.collection('data').doc(k).set({value:v,updatedAt:new Date().toISOString()})}catch(e){}}
+    return true;
+  },
+  // For trees - use dedicated collection for real-time sync
+  getTree:async(id)=>{
+    if(fbReady){try{const doc=await db.collection('trees').doc(id).get();return doc.exists?doc.data():null}catch{}}
+    try{const v=localStorage.getItem(`dt:${id}`);return v?JSON.parse(v):null}catch{return null}
+  },
+  setTree:async(id,data)=>{
+    let ok=true;
+    try{localStorage.setItem(`dt:${id}`,JSON.stringify(data))}catch{}
+    if(fbReady){try{await db.collection('trees').doc(id).set({...data,_updated:new Date().toISOString()})}catch(e){console.error('Sync fail',id,e);ok=false}}
+    return ok;
+  },
+  // Listen to real-time changes
+  listenTrees:(callback)=>{
+    if(!fbReady)return ()=>{};
+    return db.collection('trees').onSnapshot(snap=>{
+      const changes=[];
+      snap.docChanges().forEach(c=>{
+        if(c.type==='added'||c.type==='modified'){changes.push({id:c.doc.id,...c.doc.data()})}
+      });
+      if(changes.length)callback(changes);
+    },err=>console.error('Listen error:',err));
+  }
+};
+
+/* ─── Icons ─── */
+const I=({n,s=18})=>{const p={width:s,height:s,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round"};const m={
+home:()=>h('svg',p,h('path',{d:"M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"}),h('polyline',{points:"9 22 9 12 15 12 15 22"})),
+tree:()=>h('svg',p,h('path',{d:"M17 14l3-6H4l3 6"}),h('path',{d:"M15 8l2-4H7l2 4"}),h('line',{x1:12,y1:14,x2:12,y2:22})),
+search:()=>h('svg',p,h('circle',{cx:11,cy:11,r:8}),h('line',{x1:21,y1:21,x2:16.65,y2:16.65})),
+plus:()=>h('svg',p,h('line',{x1:12,y1:5,x2:12,y2:19}),h('line',{x1:5,y1:12,x2:19,y2:12})),
+back:()=>h('svg',p,h('polyline',{points:"15 18 9 12 15 6"})),
+edit:()=>h('svg',p,h('path',{d:"M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"})),
+trash:()=>h('svg',p,h('polyline',{points:"3 6 5 6 21 6"}),h('path',{d:"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"})),
+cam:()=>h('svg',p,h('path',{d:"M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"}),h('circle',{cx:12,cy:13,r:4})),
+img:()=>h('svg',p,h('rect',{x:3,y:3,width:18,height:18,rx:2}),h('circle',{cx:8.5,cy:8.5,r:1.5}),h('polyline',{points:"21 15 16 10 5 21"})),
+filter:()=>h('svg',p,h('polygon',{points:"22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"})),
+chart:()=>h('svg',p,h('line',{x1:18,y1:20,x2:18,y2:10}),h('line',{x1:12,y1:20,x2:12,y2:4}),h('line',{x1:6,y1:20,x2:6,y2:14})),
+x:()=>h('svg',p,h('line',{x1:18,y1:6,x2:6,y2:18}),h('line',{x1:6,y1:6,x2:18,y2:18})),
+dl:()=>h('svg',p,h('path',{d:"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}),h('polyline',{points:"7 10 12 15 17 10"}),h('line',{x1:12,y1:15,x2:12,y2:3})),
+bell:()=>h('svg',p,h('path',{d:"M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"}),h('path',{d:"M13.73 21a2 2 0 0 1-3.46 0"})),
+set:()=>h('svg',p,h('circle',{cx:12,cy:12,r:3}),h('path',{d:"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"})),
+out:()=>h('svg',p,h('path',{d:"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"}),h('polyline',{points:"16 17 21 12 16 7"}),h('line',{x1:21,y1:12,x2:9,y2:12})),
+cloud:()=>h('svg',p,h('path',{d:"M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"})),
+};return(m[n]||m.home)()};
+const ZONES=['A','B','C','D','E'],BPZ=10,TYPES=['MK','BT','Others'];
+const DDIS=['Phytophthora palmivora','Patch canker','Algal leaf spot','Pink disease','Stem canker','Anthracnose','Dieback','Sooty mold','White root disease','Termite damage','Stem borer','Mite infestation','Nutrient deficiency','Sunburn','Unknown / Other'];
+const DEMP=[{id:'e1',name:'Ahmad',pin:'1111',role:'worker'},{id:'e2',name:'Muthu',pin:'2222',role:'worker'},{id:'e3',name:'Wei Liang',pin:'3333',role:'worker'},{id:'e4',name:'Rizal',pin:'4444',role:'worker'},{id:'e5',name:'Siti',pin:'5555',role:'worker'},{id:'e6',name:'Kumar',pin:'6666',role:'worker'},{id:'e7',name:'Hafiz',pin:'7777',role:'worker'},{id:'e8',name:'Chong',pin:'8888',role:'worker'},{id:'e9',name:'Farid',pin:'9999',role:'supervisor'},{id:'e10',name:'Boss',pin:'0000',role:'admin'}];
+const pId=id=>{const m=id.match(/^([A-E])(\d{1,2})(\d{3,})$/i);return m?{zone:m[1].toUpperCase(),block:parseInt(m[2]),tree:parseInt(m[3])}:null};
+const fId=(z,b,t)=>`${z}${b}${String(t).padStart(3,'0')}`;
+const cSt=t=>{if(t.sicknessLogs?.length>0&&(!t.treatmentLogs||!t.treatmentLogs.length))return'sick';if(t.treatmentLogs?.length>0){const s=[...t.treatmentLogs].sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));if(s[0].hasRecovered!=='yes')return'sick'}return'healthy'};
+const gFL=t=>{if(!t.floweringLogs?.length)return'none';return[...t.floweringLogs].sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp))[0].status||'none'};
+const gFR=t=>{if(!t.fruitingLogs?.length)return'none';return[...t.fruitingLogs].sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp))[0].status||'none'};
+const td=()=>new Date().toISOString().slice(0,10);
+const dBw=(d1,d2)=>Math.floor((new Date(d2)-new Date(d1))/(864e5));
+const compress=(file,mw=800,q=0.7)=>new Promise(r=>{const rd=new FileReader();rd.onload=e=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');let w=im.width,ht=im.height;if(w>mw){ht=Math.round(ht*(mw/w));w=mw}c.width=w;c.height=ht;c.getContext('2d').drawImage(im,0,0,w,ht);r(c.toDataURL('image/jpeg',q))};im.src=e.target.result};rd.readAsDataURL(file)});
+const gGPS=()=>new Promise(r=>{if(!navigator.geolocation)return r(null);navigator.geolocation.getCurrentPosition(p=>r({lat:p.coords.latitude.toFixed(6),lng:p.coords.longitude.toFixed(6)}),()=>r(null),{timeout:8000,enableHighAccuracy:true})});
+const PU=({photos,setPhotos})=>{const cR=useRef(null),gR=useRef(null);const hd=async e=>{for(const f of Array.from(e.target.files)){const c=await compress(f);setPhotos(p=>[...p,c])}e.target.value=''};const rm=i=>setPhotos(p=>p.filter((_,j)=>j!==i));return h('div',null,h('input',{ref:cR,type:'file',accept:'image/*',capture:'environment',multiple:true,onChange:hd,className:'hi'}),h('input',{ref:gR,type:'file',accept:'image/*',multiple:true,onChange:hd,className:'hi'}),h('div',{className:'pu'},h('button',{type:'button',onClick:()=>cR.current.click()},h(I,{n:'cam',s:15}),' Camera'),h('button',{type:'button',onClick:()=>gR.current.click()},h(I,{n:'img',s:15}),' Gallery')),photos.length>0&&h('div',{className:'pg',style:{marginTop:6}},photos.map((p,i)=>h('div',{key:i,style:{position:'relative'}},h('img',{src:p,alt:''}),h('button',{onClick:()=>rm(i),style:{position:'absolute',top:2,right:2,width:18,height:18,borderRadius:'50%',background:'rgba(0,0,0,.6)',color:'#fff',border:'none',fontSize:11,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}},'\u00d7')))))};
+/* ─── SETUP WIZARD COMPONENT ─── */
+const SetupWizard=({onComplete})=>{
+  const[step,setStep]=useState(1);
+  const[apiKey,setApiKey]=useState('');const[projectId,setProjectId]=useState('');const[err,setErr]=useState('');
+  const tryConnect=()=>{
+    if(!apiKey.trim()||!projectId.trim()){setErr('Fill both fields');return}
+    const config={apiKey:apiKey.trim(),authDomain:`${projectId.trim()}.firebaseapp.com`,projectId:projectId.trim(),storageBucket:`${projectId.trim()}.appspot.com`};
+    const ok=initFirebase(config);
+    if(ok){localStorage.setItem('dt:fbConfig',JSON.stringify(config));onComplete(true)}else{setErr('Connection failed. Check your keys.')}
+  };
+  const skipSetup=()=>{localStorage.setItem('dt:fbSkip','true');onComplete(false)};
+  return h('div',{className:'setup-wrap'},h('div',{className:'setup-box'},
+    h('h1',null,'\ud83c\udf33 Durian Tracker Setup'),
+    h('p',null,'Connect Firebase for multi-user sync, or skip to use offline-only mode'),
+    step===1&&h('div',null,
+      h('div',{className:'setup-step'},h('strong',null,'Step 1: '),`Go to `,h('code',null,'console.firebase.google.com')),
+      h('div',{className:'setup-step'},h('strong',null,'Step 2: '),'Create a new project named "durian-tracker"'),
+      h('div',{className:'setup-step'},h('strong',null,'Step 3: '),'Click Firestore Database → Create Database → Start in test mode'),
+      h('div',{className:'setup-step'},h('strong',null,'Step 4: '),'Go to Project Settings (gear icon) → General → scroll down → click "Add app" → Web → Register'),
+      h('div',{className:'setup-step'},h('strong',null,'Step 5: '),'Copy the ',h('code',null,'apiKey'),' and ',h('code',null,'projectId'),' values'),
+      h('div',{className:'setup-step',style:{background:'var(--y0,#fffff0)',borderLeft:'3px solid var(--y5)'}},h('strong',null,'\u26a0\ufe0f Important: '),'Test mode stops working after 30 days. Before then, go to Firestore \u2192 Rules and publish: ',h('code',null,'allow read, write: if true;'),' \u2014 this keeps the app running. (Proper per-user security comes later with Firebase Auth.)'),
+      h('button',{className:'btn bg bf',style:{marginTop:12},onClick:()=>setStep(2)},'I have my keys \u2192'),
+      h('button',{className:'btn bol bf',style:{marginTop:8},onClick:skipSetup},'Skip \u2014 use offline only')
+    ),
+    step===2&&h('div',null,
+      h('div',{className:'fg'},h('label',{className:'lbl'},'Firebase API Key'),h('input',{className:'inp',value:apiKey,onChange:e=>setApiKey(e.target.value),placeholder:'AIzaSy...'})),
+      h('div',{className:'fg'},h('label',{className:'lbl'},'Firebase Project ID'),h('input',{className:'inp',value:projectId,onChange:e=>setProjectId(e.target.value),placeholder:'durian-tracker-xxxxx'})),
+      err&&h('p',{style:{color:'var(--r5)',fontSize:12,marginBottom:8}},err),
+      h('button',{className:'btn bg bf',onClick:tryConnect},h(I,{n:'cloud',s:15}),' Connect Firebase'),
+      h('button',{className:'btn bgr bf',style:{marginTop:8},onClick:()=>setStep(1)},'\u2190 Back'),
+      h('button',{className:'btn bol bf',style:{marginTop:8},onClick:skipSetup},'Skip \u2014 use offline only')
+    )
+  ))
+};
+
+/* ═══════════ MAIN APP ═══════════ */
+function App(){
+const[setupDone,setSetupDone]=useState(false);const[fbConnected,setFbConnected]=useState(false);
+const[user,setUser]=useState(null);const[lPin,setLPin]=useState('');const[lErr,setLErr]=useState('');
+const[emps,setEmps]=useState([]);const[dis,setDis]=useState([]);
+const[pg,setPg]=useState('dash');const[trees,setTrees]=useState({});const[idx,setIdx]=useState([]);const[ld,setLd]=useState(true);const[toast,setToast]=useState(null);
+const[mute,setMute]=useState(false);const[gps,setGps]=useState(false);
+const[sZ,setSZ]=useState(null);const[sB,setSB]=useState(null);const[sq,setSq]=useState('');const[sf,setSf]=useState('all');const[tf2,setTf2]=useState('all');
+const[sId,setSId]=useState(null);const[tab,setTab]=useState('info');
+const[sF,setSF]=useState(null);const[eId,setEId]=useState(null);const[cD,setCD]=useState(null);
+const[fp,setFp]=useState([]);const[fd,setFd]=useState('');const[fn,setFn]=useState('');const[fDis,setFDis]=useState('');
+const[ftr,setFtr]=useState('');const[ftc,setFtc]=useState('');const[frp,setFrp]=useState('no');const[frc,setFrc]=useState('no');
+const[ffs,setFfs]=useState('no');const[ffrs,setFfrs]=useState('no');const[fhk,setFhk]=useState('');const[fhg,setFhg]=useState('A');
+const[nz,setNz]=useState('A');const[nb2,setNb2]=useState('1');const[nn,setNn]=useState('');const[nt2,setNt2]=useState('');const[bf2,setBf2]=useState('');const[bt2,setBt2]=useState('');const[nA,setNA]=useState('');const[nP,setNP]=useState('');
+const[rZ,setRZ]=useState('all');const[rP,setRP]=useState('month');
+const[nDis,setNDis]=useState('');const[nEN,setNEN]=useState('');const[nEP,setNEP]=useState('');const[nER,setNER]=useState('worker');
+
+useEffect(()=>{checkSetup()},[]);
+
+const checkSetup=async()=>{
+  const skip=localStorage.getItem('dt:fbSkip');
+  const savedConfig=localStorage.getItem('dt:fbConfig');
+  if(savedConfig){try{const cfg=JSON.parse(savedConfig);const ok=initFirebase(cfg);setFbConnected(ok);setSetupDone(true);initData(ok)}catch{setSetupDone(true);initData(false)}}
+  else if(skip){setSetupDone(true);initData(false)}
+  else{setLd(false)}
+};
+
+const onSetupComplete=(connected)=>{setFbConnected(connected);setSetupDone(true);initData(connected)};
+
+const initData=async(withFb)=>{
+  setLd(true);
+  const u=DB.getL('dt:u');const e=await DB.get('dt:emp')||DEMP;const d=await DB.get('dt:dis')||DDIS;
+  const i=await DB.get('dt:idx')||[];const tm={};
+  // Load local cache first (instant); Firestore listener below streams in the rest
+  for(const id of i){if(!tm[id]){const x=await DB.getTree(id);if(x)tm[id]=x}}
+  i.sort();
+  const ma=DB.getL('dt:mute')||false;const ge=DB.getL('dt:gps')||false;
+  setEmps(e);setDis(d);setIdx(i);setTrees(tm);setMute(ma);setGps(ge);
+  if(u)setUser(u);setLd(false);
+  // Start real-time listener
+  if(withFb)DB.listenTrees(changes=>{setTrees(prev=>{const n={...prev};changes.forEach(c=>{n[c.id]=c});return n});setIdx(prev=>{const n=[...prev];changes.forEach(c=>{if(!n.includes(c.id))n.push(c.id)});return n.sort()})});
+};
+
+const login=()=>{const e=emps.find(x=>x.pin===lPin);if(!e){setLErr('Invalid PIN');return}setUser(e);DB.setL('dt:u',e);setLPin('');setLErr('')};
+const logout=()=>{setUser(null);DB.setL('dt:u',null);setPg('dash')};
+const save=async t=>{
+  t.status=cSt(t);
+  const sz=JSON.stringify(t).length;
+  if(sz>950000){msg('\u26a0\ufe0f Too many photos on this tree \u2014 delete some first (1MB cloud limit)');return false}
+  const ok=await DB.setTree(t.id,t);
+  setTrees(p=>({...p,[t.id]:t}));
+  if(!idx.includes(t.id)){const ni=[...idx,t.id].sort();setIdx(ni);await DB.set('dt:idx',ni)}
+  if(!ok&&fbReady)msg('\u26a0\ufe0f Cloud sync failed \u2014 saved on this device only');
+  return true};
+const msg=m=>setToast(m);
+const all=useMemo(()=>idx.map(id=>trees[id]).filter(Boolean),[idx,trees]);
+const alerts=useMemo(()=>{if(mute)return[];const n=new Date();return all.filter(t=>{if(t.status!=='sick'||t.treatmentLogs?.length>0||!t.sicknessLogs?.length)return false;const e=[...t.sicknessLogs].sort((a,b)=>new Date(a.dateIdentified)-new Date(b.dateIdentified))[0];return dBw(e.dateIdentified,n.toISOString())>=7})},[all,mute]);
+const stats=useMemo(()=>{let total=all.length,hy=0,sk=0,fl=0,fr=0,nt=0;all.forEach(t=>{if(t.status==='healthy')hy++;if(t.status==='sick')sk++;const f1=gFL(t);if(f1==='some'||f1==='heavy')fl++;const f2=gFR(t);if(f2==='some'||f2==='many')fr++;if(t.status==='sick'&&(!t.treatmentLogs||!t.treatmentLogs.length))nt++});return{total,hy,sk,fl,fr,nt}},[all]);
+const filt=useMemo(()=>{let r=all;if(sq.trim()){const q=sq.trim().toUpperCase();r=r.filter(t=>t.id.toUpperCase().includes(q))}else{if(sZ)r=r.filter(t=>{const p=pId(t.id);return p&&p.zone===sZ});if(sB!==null)r=r.filter(t=>{const p=pId(t.id);return p&&p.block===sB})}if(tf2!=='all')r=r.filter(t=>t.treeType===tf2);if(sf==='healthy')r=r.filter(t=>t.status==='healthy');else if(sf==='sick')r=r.filter(t=>t.status==='sick');else if(sf==='needTx')r=r.filter(t=>t.status==='sick'&&(!t.treatmentLogs||!t.treatmentLogs.length));else if(sf==='alert')r=alerts;else if(sf==='flowering')r=r.filter(t=>{const f=gFL(t);return f==='some'||f==='heavy'});else if(sf==='fruiting')r=r.filter(t=>{const f=gFR(t);return f==='some'||f==='many'});return r.sort((a,b)=>a.id.localeCompare(b.id))},[all,sq,sZ,sB,tf2,sf,alerts]);
+const oT=id=>{setSId(id);setTab('info');setPg('tree')};const sel=sId?trees[sId]:null;const isA=user?.role==='admin';const isS=user?.role==='supervisor'||isA;
+const rF=()=>{setFp([]);setFd('');setFn('');setFDis('');setFtr('');setFtc('');setFrp('no');setFrc('no');setFfs('no');setFfrs('no');setFhk('');setFhg('A');setEId(null);setSF(null)};
+const oE=(type,log)=>{setEId(log.id);setFd(log.date||log.dateIdentified||log.treatmentDate||'');setFn(log.notes||'');setFp(log.photos||[]);if(type==='sickness')setFDis(log.disease||'');if(type==='treatment'){setFtr(log.treatmentRecommended||'');setFtc(log.treatmentCompleted||'');setFrp(log.replantingRequired||'no');setFrc(log.hasRecovered||'no')}if(type==='flowering')setFfs(log.status||'no');if(type==='fruiting'){setFfrs(log.status||'no');setFhk(log.harvestKg||'');setFhg(log.harvestGrade||'A')}setSF(type)};
+const subLog=async type=>{if(!fd)return msg('Fill date');const t=trees[sId];if(!t)return;const ts=new Date().toISOString();const g=gps?await gGPS():null;let lk,nl;
+if(type==='sickness'){if(!fn&&!fDis)return msg('Add disease/notes');lk='sicknessLogs';nl={id:`s-${Date.now()}`,dateIdentified:fd,disease:fDis,photos:fp,notes:fn,employeeName:user.name,gps:g,timestamp:ts}}
+else if(type==='treatment'){if(!ftr)return msg('Add treatment');lk='treatmentLogs';nl={id:`t-${Date.now()}`,treatmentRecommended:ftr,treatmentCompleted:ftc,treatmentDate:fd,replantingRequired:frp,hasRecovered:frc,photos:fp,employeeName:user.name,gps:g,timestamp:ts}}
+else if(type==='flowering'){lk='floweringLogs';nl={id:`f-${Date.now()}`,date:fd,status:ffs,photos:fp,notes:fn,employeeName:user.name,gps:g,timestamp:ts}}
+else if(type==='fruiting'){lk='fruitingLogs';nl={id:`fr-${Date.now()}`,date:fd,status:ffrs,photos:fp,notes:fn,employeeName:user.name,harvestKg:fhk,harvestGrade:fhg,gps:g,timestamp:ts}}
+const logs=t[lk]||[];const upd=eId?logs.map(l=>l.id===eId?{...l,...nl,id:l.id}:l):[...logs,nl];await save({...t,[lk]:upd});rF();msg(eId?'Updated':'Saved')};
+const delLog=async()=>{if(!cD)return;const{type,logId}=cD;const t=trees[sId];if(!t)return;await save({...t,[type+'Logs']:(t[type+'Logs']||[]).filter(l=>l.id!==logId)});setCD(null);msg('Deleted')};
+const addT=async()=>{if(!nn)return msg('Enter tree #');const id=fId(nz,parseInt(nb2),parseInt(nn));if(trees[id])return msg('Exists');await save({id,treeNumber:id,treeType:nt2,generalPhotos:[],sicknessLogs:[],treatmentLogs:[],floweringLogs:[],fruitingLogs:[],status:'healthy',plantedDate:nP,treeAge:nA,createdAt:new Date().toISOString()});setNn('');setNt2('');setNA('');setNP('');setSF(null);msg(`${id} added`)};
+const bulkA=async()=>{const f=parseInt(bf2),t=parseInt(bt2);if(isNaN(f)||isNaN(t)||f>t)return msg('Bad range');if(t-f>999)return msg('Max 1000');
+  let c=0;const nt3={...trees};const ni=[...idx];const toWrite=[];
+  for(let n=f;n<=t;n++){const id=fId(nz,parseInt(nb2),n);if(!nt3[id]){const tr={id,treeNumber:id,treeType:nt2,generalPhotos:[],sicknessLogs:[],treatmentLogs:[],floweringLogs:[],fruitingLogs:[],status:'healthy',plantedDate:nP,treeAge:nA,createdAt:new Date().toISOString()};try{localStorage.setItem(`dt:${id}`,JSON.stringify(tr))}catch{}nt3[id]=tr;if(!ni.includes(id))ni.push(id);toWrite.push(tr);c++}}
+  if(fbReady&&toWrite.length){try{for(let i2=0;i2<toWrite.length;i2+=500){const batch=db.batch();toWrite.slice(i2,i2+500).forEach(tr=>batch.set(db.collection('trees').doc(tr.id),{...tr,_updated:new Date().toISOString()}));await batch.commit()}}catch(e){msg('\u26a0\ufe0f Cloud sync failed \u2014 trees saved locally');console.error(e)}}
+  ni.sort();await DB.set('dt:idx',ni);setTrees(nt3);setIdx(ni);setBf2('');setBt2('');msg(`${c} added`)};
+const expCSV=()=>{const rows=[['TreeID','Zone','Block','Type','Status','Age','PlantedDate','SickCount','TxCount','Flowering','Fruiting','LastKg','Grade']];all.forEach(t=>{const p=pId(t.id);const lH=(t.fruitingLogs||[]).filter(l=>l.harvestKg).sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp))[0];rows.push([t.id,p?.zone||'',p?.block||'',t.treeType||'',t.status,t.treeAge||'',t.plantedDate||'',(t.sicknessLogs||[]).length,(t.treatmentLogs||[]).length,gFL(t),gFR(t),lH?.harvestKg||'',lH?.harvestGrade||''])});const c=rows.map(r=>r.join(',')).join('\n');const b=new Blob([c],{type:'text/csv'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=`durian-${td()}.csv`;a.click();URL.revokeObjectURL(u);msg('CSV exported')};
+const expJSON=()=>{const d=JSON.stringify({trees,index:idx,employees:emps,diseases:dis},null,2);const b=new Blob([d],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=`durian-backup-${td()}.json`;a.click();URL.revokeObjectURL(u);msg('JSON exported')};
+const addDis=async()=>{if(!nDis.trim())return;const u=[...dis,nDis.trim()];setDis(u);await DB.set('dt:dis',u);setNDis('');msg('Added')};
+const rmDis=async i=>{const u=dis.filter((_,j)=>j!==i);setDis(u);await DB.set('dt:dis',u);msg('Removed')};
+const addEmp=async()=>{if(!nEN.trim()||!nEP.trim())return msg('Fill name & PIN');if(emps.find(e=>e.pin===nEP))return msg('PIN taken');const u=[...emps,{id:`e${Date.now()}`,name:nEN.trim(),pin:nEP,role:nER}];setEmps(u);await DB.set('dt:emp',u);setNEN('');setNEP('');msg('Added')};
+const rmEmp=async i=>{if(emps[i].id===user?.id)return msg("Can't remove self");const u=emps.filter((_,j)=>j!==i);setEmps(u);await DB.set('dt:emp',u);msg('Removed')};
+const resetFirebase=()=>{localStorage.removeItem('dt:fbConfig');localStorage.removeItem('dt:fbSkip');window.location.reload()};
+const rptD=useMemo(()=>{let src=all;if(rZ!=='all')src=src.filter(t=>{const p=pId(t.id);return p&&p.zone===rZ});const now=new Date(),cut=new Date(now);if(rP==='week')cut.setDate(cut.getDate()-7);else if(rP==='month')cut.setMonth(cut.getMonth()-1);else if(rP==='quarter')cut.setMonth(cut.getMonth()-3);else cut.setFullYear(cut.getFullYear()-1);let ns=0,tx=0,rc=0,hkg=0;const dc={};src.forEach(t=>{(t.sicknessLogs||[]).forEach(l=>{if(new Date(l.timestamp)>=cut){ns++;if(l.disease)dc[l.disease]=(dc[l.disease]||0)+1}});(t.treatmentLogs||[]).forEach(l=>{if(new Date(l.timestamp)>=cut){tx++;if(l.hasRecovered==='yes')rc++}});(t.fruitingLogs||[]).forEach(l=>{if(new Date(l.timestamp)>=cut&&l.harvestKg){hkg+=parseFloat(l.harvestKg)||0}})});return{ns,tx,rc,hkg:Math.round(hkg*10)/10,td:Object.entries(dc).sort((a,b)=>b[1]-a[1]).slice(0,5),tc:src.length}},[all,rZ,rP]);
+
+if(ld)return h('div',{style:{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',background:'var(--g0)'}},h('p',{style:{color:'var(--g7)',fontWeight:600}},'Loading...'));
+if(!setupDone)return h(SetupWizard,{onComplete:onSetupComplete});
+if(!user)return h('div',{className:'lw'},h('div',{className:'lb'},h('h1',null,'\ud83c\udf33 Durian Tracker'),h('p',null,'Enter your 4-digit PIN'),h('div',{style:{display:'flex',alignItems:'center',justifyContent:'center',gap:6,marginBottom:12}},h('span',{className:`sync-dot ${fbConnected?'sync-on':'sync-off'}`}),h('span',{style:{fontSize:11,color:'var(--d6)'}},fbConnected?'Firebase connected':'Offline mode')),h('div',{className:'fg'},h('input',{className:'inp',type:'password',inputMode:'numeric',maxLength:4,placeholder:'PIN',value:lPin,onChange:e=>setLPin(e.target.value),onKeyDown:e=>e.key==='Enter'&&login(),style:{textAlign:'center',fontSize:24,letterSpacing:12,fontFamily:"'JetBrains Mono',monospace"}})),lErr&&h('p',{style:{color:'var(--r5)',fontSize:12,textAlign:'center',marginBottom:8}},lErr),h('button',{className:'btn bg bf',onClick:login},'Log In'),h('p',{style:{fontSize:10,color:'var(--d4)',textAlign:'center',marginTop:12}},'Workers 1111-8888 \u00b7 Supervisor 9999 \u00b7 Admin 0000')));
+
+
+const Hdr=()=>h('div',{className:'hdr'},h('div',{className:'hdr-row'},h('div',{style:{display:'flex',alignItems:'center',gap:8}},pg==='tree'&&h('button',{className:'bb',onClick:()=>{setSId(null);setPg('browse')}},h(I,{n:'back',s:16})),h('div',null,h('h1',null,pg==='tree'&&sel?sel.id:'\ud83c\udf33 Durian Tracker'),h('p',null,pg==='tree'&&sel?`${sel.treeType||'Untyped'} \u00b7 ${sel.status}`:h('span',null,h('span',{className:`sync-dot ${fbConnected?'sync-on':'sync-off'}`}),`${user.name} \u00b7 ${fbConnected?'Synced':'Offline'}`)))),h('div',{className:'hdr-acts'},pg!=='tree'&&h('button',{className:'bb',onClick:()=>{setSF('addTree');setNz('A');setNb2('1');setNn('');setNt2('');setBf2('');setBt2('');setNA('');setNP('')}},h(I,{n:'plus',s:16})),h('button',{className:'bb',onClick:logout},h(I,{n:'out',s:16})))));
+
+const Nav=()=>h('div',{className:'bnav'},h('button',{className:`nb ${pg==='dash'?'act':''}`,onClick:()=>setPg('dash')},h(I,{n:'chart',s:20}),'Dashboard'),h('button',{className:`nb ${pg==='browse'?'act':''}`,onClick:()=>setPg('browse')},h(I,{n:'tree',s:20}),'Trees'),h('button',{className:`nb ${pg==='alerts'?'act':''}`,onClick:()=>setPg('alerts')},alerts.length>0&&h('span',{className:'nd'}),h(I,{n:'bell',s:20}),'Alerts'),h('button',{className:`nb ${pg==='reports'?'act':''}`,onClick:()=>setPg('reports')},h(I,{n:'dl',s:20}),'Reports'),h('button',{className:`nb ${pg==='settings'?'act':''}`,onClick:()=>setPg('settings')},h(I,{n:'set',s:20}),'Settings'));
+
+const Dash=()=>h('div',{className:'main'},alerts.length>0&&h('div',{className:'ab',onClick:()=>setPg('alerts')},h('span',null,'\ud83d\udea8'),h('div',{style:{fontSize:12,color:'var(--r6)'}},h('strong',null,`${alerts.length} tree(s) sick >7 days. `),h('span',null,'Tap to view'))),h('div',{className:'sg'},h('div',{className:'sc'},h('div',{className:'sn',style:{color:'var(--g7)'}},stats.total),h('div',{className:'sl'},'Total')),h('div',{className:'sc'},h('div',{className:'sn',style:{color:'var(--g5)'}},stats.hy),h('div',{className:'sl'},'Healthy')),h('div',{className:'sc'},h('div',{className:'sn',style:{color:'var(--r5)'}},stats.sk),h('div',{className:'sl'},'Sick')),h('div',{className:'sc'},h('div',{className:'sn',style:{color:'var(--r6)'}},stats.nt),h('div',{className:'sl'},'Need Tx')),h('div',{className:'sc'},h('div',{className:'sn',style:{color:'var(--p6)'}},stats.fl),h('div',{className:'sl'},'Flowering')),h('div',{className:'sc'},h('div',{className:'sn',style:{color:'var(--o6)'}},stats.fr),h('div',{className:'sl'},'Fruiting'))),stats.total>0&&h('div',{className:'card'},h('div',{className:'ct',style:{marginBottom:8}},'Health'),h('div',{className:'pb',style:{height:10,marginBottom:6}},h('div',{style:{display:'flex',height:'100%'}},h('div',{className:'pf',style:{width:`${(stats.hy/stats.total)*100}%`,background:'var(--g5)'}}),h('div',{className:'pf',style:{width:`${(stats.sk/stats.total)*100}%`,background:'var(--r5)'}}))),h('div',{style:{display:'flex',justifyContent:'space-between',fontSize:11,color:'var(--d6)'}},h('span',null,`${Math.round((stats.hy/stats.total)*100)}% healthy`),h('span',null,`${Math.round((stats.sk/stats.total)*100)}% sick`))),stats.total>0&&h('div',{className:'card'},h('div',{className:'ct',style:{marginBottom:8}},'Zones'),ZONES.map(z=>{const zt=all.filter(t=>{const p=pId(t.id);return p&&p.zone===z});if(!zt.length)return null;const zs=zt.filter(t=>t.status==='sick').length;return h('div',{key:z,style:{padding:'8px 0',borderBottom:'1px solid var(--d1)',cursor:'pointer'},onClick:()=>{setSZ(z);setSB(null);setPg('browse')}},h('div',{style:{display:'flex',justifyContent:'space-between'}},h('span',{style:{fontWeight:700,fontFamily:"'JetBrains Mono',monospace"}},`Zone ${z}`),h('span',{style:{fontSize:11,color:'var(--d6)'}},`${zt.length}${zs?` \u00b7 ${zs} sick`:''}`)))})),h('div',{className:'card'},h('div',{className:'ct',style:{marginBottom:8}},'Quick Actions'),h('button',{className:'btn bg bf',style:{marginBottom:6},onClick:()=>{setSf('needTx');setPg('browse')}},`\ud83d\udea8 Need Treatment (${stats.nt})`),h('button',{className:'btn bol bf',onClick:()=>setPg('reports')},h(I,{n:'chart',s:15}),' Reports')));
+
+const Brw=()=>h('div',{className:'main'},h('div',{className:'sr'},h('div',{className:'sri'},h(I,{n:'search',s:16})),h('input',{placeholder:'Search tree ID...',value:sq,onChange:e=>{setSq(e.target.value);if(e.target.value){setSZ(null);setSB(null)}}})),!sq&&h('div',null,h('p',{className:'lbl'},'Zone'),h('div',{className:'zg'},ZONES.map(z=>{const c=all.filter(t=>{const p=pId(t.id);return p&&p.zone===z}).length;return h('button',{key:z,className:`zb ${sZ===z?'act':''}`,onClick:()=>{setSZ(sZ===z?null:z);setSB(null)}},z,h('span',null,c))}))),!sq&&sZ&&h('div',null,h('p',{className:'lbl'},`Blocks in ${sZ}`),h('div',{className:'bkg'},Array.from({length:BPZ},(_,i)=>i+1).map(b=>{const c=all.filter(t=>{const p=pId(t.id);return p&&p.zone===sZ&&p.block===b}).length;return h('button',{key:b,className:`bk ${sB===b?'act':''}`,onClick:()=>setSB(sB===b?null:b)},`${sZ}${b}`,h('span',null,c))}))),h('div',{className:'card',style:{padding:10}},h('div',{className:'cg',style:{marginBottom:5}},[['all','All'],['healthy','Healthy'],['sick','Sick'],['needTx','Need Tx'],['alert','\u26a0\ufe0f 7d+'],['flowering','Flowering'],['fruiting','Fruiting']].map(([v,l])=>{const cc=v==='all'?'ab':v==='healthy'?'ag':(v==='sick'||v==='needTx'||v==='alert')?'ar':v==='flowering'?'ap':'ao';return h('button',{key:v,className:`ch ${sf===v?cc:''}`,onClick:()=>setSf(v)},l)})),h('div',{className:'cg',style:{marginTop:5}},[['all','All'],['MK','MK'],['BT','BT'],['Others','Others']].map(([v,l])=>h('button',{key:v,className:`ch ${tf2===v?'ab':''}`,onClick:()=>setTf2(v)},l)))),h('p',{style:{fontSize:12,fontWeight:600,color:'var(--d6)',margin:'8px 0'}},`${filt.length} trees`),filt.length===0?h('div',{className:'em'},'No trees found'):h('div',{style:{maxHeight:400,overflowY:'auto'}},filt.slice(0,200).map(t=>h('div',{key:t.id,className:'tl',onClick:()=>oT(t.id)},h('span',{className:'ti'},t.id),t.treeType&&h('span',{className:'tg'},t.treeType),h('div',{style:{flex:1}}),h('div',{style:{display:'flex',gap:3,justifyContent:'flex-end'}},h('span',{className:`bdg ${t.status==='sick'?'bs':'bh'}`},t.status==='sick'?'\ud83e\udd12':'\u2705'),(gFL(t)==='some'||gFL(t)==='heavy')&&h('span',{className:'bdg bfl'},'\ud83c\udf38'),(gFR(t)==='some'||gFR(t)==='many')&&h('span',{className:'bdg bfr'},'\ud83c\udf48')))),filt.length>200&&h('p',{style:{textAlign:'center',fontSize:11,color:'var(--d4)',padding:10}},'200 shown. Use search.')));
+const Det=()=>{if(!sel)return h('div',{className:'main em'},'Select a tree');
+const tabs2=[{id:'info',l:'Info'},{id:'sickness',l:`Sick (${(sel.sicknessLogs||[]).length})`},{id:'treatment',l:`Tx (${(sel.treatmentLogs||[]).length})`},{id:'flowering',l:`Flwr (${(sel.floweringLogs||[]).length})`},{id:'fruiting',l:`Fruit (${(sel.fruitingLogs||[]).length})`}];
+const rL=(logs,type,cc)=>{if(!logs?.length)return h('div',{className:'em'},'No logs yet');return[...logs].sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp)).map(log=>h('div',{key:log.id,className:`le2 ${cc}`},h('div',{className:'la'},h('button',{className:'lab lae',onClick:()=>oE(type,log)},h(I,{n:'edit',s:13})),h('button',{className:'lab lad',onClick:()=>setCD({type,logId:log.id})},h(I,{n:'trash',s:13}))),h('div',{style:{fontSize:12,fontWeight:600,marginBottom:3,paddingRight:60}},new Date(log.date||log.dateIdentified||log.treatmentDate||log.timestamp).toLocaleDateString()),log.photos?.length>0&&h('div',{className:'pg'},log.photos.map((p,i)=>h('img',{key:i,src:p,alt:''}))),type==='sickness'&&h('div',{style:{fontSize:12,marginTop:3}},log.disease&&h('p',null,h('strong',null,'Disease: '),log.disease),h('p',null,log.notes)),type==='treatment'&&h('div',{style:{fontSize:12,marginTop:3}},h('p',null,h('strong',null,'Rx: '),log.treatmentRecommended),log.treatmentCompleted&&h('p',null,h('strong',null,'Progress: '),log.treatmentCompleted),h('p',null,h('strong',null,'Replanting: '),log.replantingRequired==='yes'?'\ud83d\udfe0 Yes':'\u2705 No'),h('p',null,h('strong',null,'Recovered: '),log.hasRecovered==='yes'?'\u2705 Yes':'\ud83e\udd12 No')),type==='flowering'&&h('p',{style:{fontSize:12,marginTop:3}},h('strong',null,'Status: '),log.status==='no'?'None':log.status==='some'?'\ud83c\udf38 Some':'\ud83c\udf38\ud83c\udf38 Heavy',log.notes&&` \u2014 ${log.notes}`),type==='fruiting'&&h('div',{style:{fontSize:12,marginTop:3}},h('p',null,h('strong',null,'Status: '),log.status==='no'?'None':log.status==='some'?'\ud83c\udf48 Some':'\ud83c\udf48\ud83c\udf48 Many'),log.harvestKg&&h('p',null,h('strong',null,'Harvest: '),`${log.harvestKg}kg Grade ${log.harvestGrade||'-'}`),log.notes&&h('p',null,log.notes)),log.gps&&h('p',{style:{fontSize:10,color:'var(--b6)',marginTop:3}},`\ud83d\udccd ${log.gps.lat}, ${log.gps.lng}`),h('div',{style:{fontSize:10,color:'var(--d6)',marginTop:4}},`By ${log.employeeName}`)))};
+return h('div',{className:'main'},h('div',{className:'card'},h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center'}},h('span',{className:`bdg ${sel.status==='sick'?'bs':'bh'}`},sel.status==='sick'?'\ud83e\udd12 Sick':'\u2705 Healthy'),h('div',{style:{display:'flex',gap:3}},(gFL(sel)==='some'||gFL(sel)==='heavy')&&h('span',{className:'bdg bfl'},'\ud83c\udf38'),(gFR(sel)==='some'||gFR(sel)==='many')&&h('span',{className:'bdg bfr'},'\ud83c\udf48')))),h('div',{className:'tb'},tabs2.map(t=>h('button',{key:t.id,className:`tt ${tab===t.id?'act':''}`,onClick:()=>setTab(t.id)},t.l))),
+tab==='info'&&h('div',null,h('div',{className:'card'},h('div',{className:'ct',style:{marginBottom:8}},'Type'),h('div',{className:'cg'},TYPES.map(t=>h('button',{key:t,className:`ch ${sel.treeType===t?'ag':''}`,onClick:async()=>{await save({...sel,treeType:t});msg('Updated')}},t)))),h('div',{className:'card'},h('div',{className:'ct',style:{marginBottom:8}},'Age / Planting'),h('div',{style:{display:'flex',gap:8}},h('div',{style:{flex:1}},h('label',{className:'lbl'},'Age (yrs)'),h('input',{className:'inp',type:'number',value:sel.treeAge||'',onChange:async e=>{await save({...sel,treeAge:e.target.value})},inputMode:'numeric'})),h('div',{style:{flex:1}},h('label',{className:'lbl'},'Planted'),h('input',{className:'inp',type:'date',value:sel.plantedDate||'',onChange:async e=>{await save({...sel,plantedDate:e.target.value})}})))),h('div',{className:'card'},h('div',{className:'ct',style:{marginBottom:8}},'Photos'),h(PU,{photos:sel.generalPhotos||[],setPhotos:async u2=>{const np=typeof u2==='function'?u2(sel.generalPhotos||[]):u2;await save({...sel,generalPhotos:np})}}),(sel.generalPhotos||[]).length>0&&h('div',{className:'pg',style:{marginTop:8}},sel.generalPhotos.map((p,i)=>h('img',{key:i,src:p,alt:''}))))),
+tab==='sickness'&&h('div',null,h('button',{className:'btn br bf',style:{marginBottom:10},onClick:()=>{rF();setFd(td());setSF('sickness')}},h(I,{n:'plus',s:14}),' Log Sickness'),rL(sel.sicknessLogs,'sickness','ler')),
+tab==='treatment'&&h('div',null,h('button',{className:'btn bg bf',style:{marginBottom:10},onClick:()=>{rF();setFd(td());setSF('treatment')}},h(I,{n:'plus',s:14}),' Log Treatment'),rL(sel.treatmentLogs,'treatment','leg')),
+tab==='flowering'&&h('div',null,h('button',{className:'btn bp bf',style:{marginBottom:10},onClick:()=>{rF();setFd(td());setSF('flowering')}},h(I,{n:'plus',s:14}),' Log Flowering'),rL(sel.floweringLogs,'flowering','lep')),
+tab==='fruiting'&&h('div',null,h('button',{className:'btn bo bf',style:{marginBottom:10},onClick:()=>{rF();setFd(td());setSF('fruiting')}},h(I,{n:'plus',s:14}),' Log Fruiting'),rL(sel.fruitingLogs,'fruiting','leo')))};
+
+const Alrt=()=>h('div',{className:'main'},h('div',{className:'card'},h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center'}},h('div',{className:'ct'},'Alerts'),h('button',{className:`tgl ${mute?'':'on'}`,onClick:async()=>{const v=!mute;setMute(v);DB.setL('dt:mute',v)}}))),mute?h('div',{className:'card em'},'Muted'):alerts.length===0?h('div',{className:'card em'},'\u2705 All clear!'):h('div',null,alerts.map(t=>{const e=[...t.sicknessLogs].sort((a,b)=>new Date(a.dateIdentified)-new Date(b.dateIdentified))[0];const d=dBw(e.dateIdentified,new Date().toISOString());return h('div',{key:t.id,className:'tl',onClick:()=>oT(t.id),style:{borderLeft:'4px solid var(--r5)'}},h('span',{className:'ti'},t.id),h('div',{style:{flex:1}},h('p',{style:{fontSize:11,color:'var(--r6)',fontWeight:600}},`Sick ${d} days`),e.disease&&h('p',{style:{fontSize:10,color:'var(--d6)'}},e.disease)),h('span',{className:'bdg bs'},'\ud83e\udd12'))})));
+
+const Rpt=()=>h('div',{className:'main'},h('div',{className:'card'},h('div',{className:'ct',style:{marginBottom:10}},'Filters'),h('div',{className:'fg'},h('label',{className:'lbl'},'Zone'),h('div',{className:'cg'},[['all','All'],...ZONES.map(z=>[z,z])].map(([v,l])=>h('button',{key:v,className:`ch ${rZ===v?'ag':''}`,onClick:()=>setRZ(v)},l)))),h('div',{className:'fg'},h('label',{className:'lbl'},'Period'),h('div',{className:'cg'},[['week','7d'],['month','30d'],['quarter','90d'],['year','1yr']].map(([v,l])=>h('button',{key:v,className:`ch ${rP===v?'ab':''}`,onClick:()=>setRP(v)},l))))),h('div',{className:'sg'},h('div',{className:'sc'},h('div',{className:'sn',style:{color:'var(--r5)'}},rptD.ns),h('div',{className:'sl'},'New Sick')),h('div',{className:'sc'},h('div',{className:'sn',style:{color:'var(--g5)'}},rptD.tx),h('div',{className:'sl'},'Treated')),h('div',{className:'sc'},h('div',{className:'sn',style:{color:'var(--g7)'}},rptD.rc),h('div',{className:'sl'},'Recovered')),h('div',{className:'sc'},h('div',{className:'sn',style:{color:'var(--o5)'}},rptD.hkg),h('div',{className:'sl'},'Harvest kg'))),rptD.td.length>0&&h('div',{className:'card'},h('div',{className:'ct',style:{marginBottom:6}},'Top Diseases'),h('table',{className:'rtb'},h('thead',null,h('tr',null,h('th',null,'Disease'),h('th',null,'#'))),h('tbody',null,rptD.td.map(([d,c])=>h('tr',{key:d},h('td',null,d),h('td',null,c)))))),h('div',{className:'card'},h('div',{className:'ct',style:{marginBottom:8}},'Export'),h('button',{className:'btn bg bf',style:{marginBottom:6},onClick:expCSV},h(I,{n:'dl',s:15}),' CSV Report'),h('button',{className:'btn bol bf',onClick:expJSON},h(I,{n:'dl',s:15}),' Full Backup')));
+
+const Sttg=()=>h('div',{className:'main'},h('div',{className:'card'},h('div',{className:'ct',style:{marginBottom:10}},'General'),h('div',{className:'si'},h('div',null,h('div',{style:{fontSize:13,fontWeight:600}},'GPS on Logs'),h('div',{style:{fontSize:11,color:'var(--d6)'}},'Auto-capture location')),h('button',{className:`tgl ${gps?'on':''}`,onClick:async()=>{const v=!gps;setGps(v);DB.setL('dt:gps',v)}})),h('div',{className:'si'},h('div',null,h('div',{style:{fontSize:13,fontWeight:600}},'Mute Alerts')),h('button',{className:`tgl ${mute?'on':''}`,onClick:async()=>{const v=!mute;setMute(v);DB.setL('dt:mute',v)}}))),
+h('div',{className:'card'},h('div',{className:'ct',style:{marginBottom:8}},'Firebase'),h('div',{style:{display:'flex',alignItems:'center',gap:8,marginBottom:8}},h('span',{className:`sync-dot ${fbConnected?'sync-on':'sync-off'}`,style:{width:10,height:10}}),h('span',{style:{fontSize:13,fontWeight:600}},fbConnected?'Connected & syncing':'Offline mode')),h('p',{style:{fontSize:11,color:'var(--d6)',marginBottom:8}},fbConnected?'All data syncs in real-time across devices':'Data stored locally in this browser only'),h('button',{className:'btn bol bf',onClick:resetFirebase},fbConnected?'Disconnect Firebase':'Connect Firebase')),
+(isA||isS)&&h('div',{className:'card'},h('div',{className:'ct',style:{marginBottom:10}},'Disease Catalog'),dis.map((d,i)=>h('div',{key:i,style:{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'5px 0',borderBottom:'1px solid var(--d1)'}},h('span',{style:{fontSize:12}},d),isA&&h('button',{className:'btn bsm br',onClick:()=>rmDis(i)},'\u00d7'))),isA&&h('div',{style:{display:'flex',gap:6,marginTop:8}},h('input',{className:'inp',value:nDis,onChange:e=>setNDis(e.target.value),placeholder:'New disease',style:{flex:1}}),h('button',{className:'btn bg bsm',onClick:addDis},'Add'))),
+isA&&h('div',{className:'card'},h('div',{className:'ct',style:{marginBottom:10}},'Employees'),emps.map((e,i)=>h('div',{key:e.id,style:{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'5px 0',borderBottom:'1px solid var(--d1)'}},h('div',null,h('span',{style:{fontSize:12,fontWeight:600}},e.name),h('span',{style:{fontSize:10,color:'var(--d6)',marginLeft:6}},`${e.pin} \u00b7 ${e.role}`)),h('button',{className:'btn bsm br',onClick:()=>rmEmp(i)},'\u00d7'))),h('div',{style:{marginTop:10,padding:10,background:'var(--d0)',borderRadius:'var(--rs)'}},h('p',{style:{fontSize:12,fontWeight:700,marginBottom:8}},'Add Employee'),h('div',{style:{display:'flex',gap:6,marginBottom:6}},h('input',{className:'inp',value:nEN,onChange:e=>setNEN(e.target.value),placeholder:'Name',style:{flex:1}}),h('input',{className:'inp',value:nEP,onChange:e=>setNEP(e.target.value),placeholder:'PIN',maxLength:4,inputMode:'numeric',style:{width:70}})),h('div',{style:{display:'flex',gap:6}},h('div',{className:'cg',style:{flex:1}},['worker','supervisor','admin'].map(r=>h('button',{key:r,className:`ch ${nER===r?'ag':''}`,onClick:()=>setNER(r)},r))),h('button',{className:'btn bg bsm',onClick:addEmp},'Add')))),
+h('div',{className:'card'},h('div',{className:'ct'},'v30'),h('p',{style:{fontSize:12,color:'var(--d6)',marginTop:4}},`${stats.total} trees \u00b7 ${user.name} \u00b7 ${fbConnected?'Firebase':'Local'}`)));
+const FM=()=>{if(!sF)return null;
+if(sF==='addTree')return h('div',{className:'mo',onClick:()=>setSF(null)},h('div',{className:'mc',onClick:e=>e.stopPropagation()},h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}},h('span',{className:'ct'},'Add Trees'),h('button',{style:{background:'none',border:'none',cursor:'pointer'},onClick:()=>setSF(null)},h(I,{n:'x',s:18}))),h('div',{className:'fg'},h('label',{className:'lbl'},'Zone'),h('div',{className:'cg'},ZONES.map(z=>h('button',{key:z,className:`ch ${nz===z?'ag':''}`,onClick:()=>setNz(z)},z)))),h('div',{className:'fg'},h('label',{className:'lbl'},'Block'),h('div',{className:'cg',style:{flexWrap:'wrap'}},Array.from({length:10},(_,i)=>i+1).map(b=>h('button',{key:b,className:`ch ${nb2===String(b)?'ag':''}`,onClick:()=>setNb2(String(b))},`${nz}${b}`)))),h('div',{className:'fg'},h('label',{className:'lbl'},'Type'),h('div',{className:'cg'},TYPES.map(t=>h('button',{key:t,className:`ch ${nt2===t?'ag':''}`,onClick:()=>setNt2(nt2===t?'':t)},t)))),h('div',{style:{display:'flex',gap:8,marginBottom:10}},h('div',{style:{flex:1}},h('label',{className:'lbl'},'Age'),h('input',{className:'inp',type:'number',value:nA,onChange:e=>setNA(e.target.value),inputMode:'numeric'})),h('div',{style:{flex:1}},h('label',{className:'lbl'},'Planted'),h('input',{className:'inp',type:'date',value:nP,onChange:e=>setNP(e.target.value)}))),h('div',{style:{borderTop:'1px solid var(--d2)',paddingTop:14,marginBottom:10}},h('p',{style:{fontSize:13,fontWeight:700,marginBottom:8}},'Single'),h('div',{className:'fg'},h('label',{className:'lbl'},'Tree #'),h('input',{className:'inp',type:'number',value:nn,onChange:e=>setNn(e.target.value),inputMode:'numeric'})),nn&&h('p',{style:{fontSize:12,color:'var(--d6)',marginBottom:6}},`ID: ${fId(nz,parseInt(nb2),parseInt(nn)||0)}`),h('button',{className:'btn bg bf',onClick:addT},'Add Tree')),h('div',{style:{borderTop:'1px solid var(--d2)',paddingTop:14}},h('p',{style:{fontSize:13,fontWeight:700,marginBottom:8}},'Bulk'),h('div',{style:{display:'flex',gap:7,marginBottom:7}},h('div',{style:{flex:1}},h('label',{className:'lbl'},'From'),h('input',{className:'inp',type:'number',value:bf2,onChange:e=>setBf2(e.target.value),inputMode:'numeric'})),h('div',{style:{flex:1}},h('label',{className:'lbl'},'To'),h('input',{className:'inp',type:'number',value:bt2,onChange:e=>setBt2(e.target.value),inputMode:'numeric'}))),bf2&&bt2&&h('p',{style:{fontSize:12,color:'var(--d6)',marginBottom:6}},`${Math.max(0,parseInt(bt2)-parseInt(bf2)+1)} trees`),h('button',{className:'btn bg bf',onClick:bulkA},'Bulk Add'))));
+const cf2={sickness:{t:'Sickness',c:'fsr'},treatment:{t:'Treatment',c:'fsg'},flowering:{t:'Flowering',c:'fsp'},fruiting:{t:'Fruiting',c:'fso'}}[sF];
+if(!cf2)return null;
+return h('div',{className:'mo',onClick:rF},h('div',{className:'mc',onClick:e=>e.stopPropagation()},h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}},h('span',{className:'ct'},eId?`Edit ${cf2.t}`:`Log ${cf2.t}`),h('button',{style:{background:'none',border:'none',cursor:'pointer'},onClick:rF},h(I,{n:'x',s:18}))),h('div',{className:`fs ${cf2.c}`},h('div',{className:'fg'},h('label',{className:'lbl'},'Date'),h('input',{className:'inp',type:'date',value:fd,onChange:e=>setFd(e.target.value)})),
+sF==='sickness'&&h(React.Fragment,null,h('div',{className:'fg'},h('label',{className:'lbl'},'Disease / Pest'),h('select',{className:'sel',value:fDis,onChange:e=>setFDis(e.target.value)},h('option',{value:''},'-- Select --'),dis.map((d,i)=>h('option',{key:i,value:d},d)))),h('div',{className:'fg'},h('label',{className:'lbl'},'Notes'),h('textarea',{className:'txa',value:fn,onChange:e=>setFn(e.target.value),rows:3,placeholder:'Symptoms...'}))),
+sF==='treatment'&&h(React.Fragment,null,h('div',{className:'fg'},h('label',{className:'lbl'},'Treatment'),h('textarea',{className:'txa',value:ftr,onChange:e=>setFtr(e.target.value),rows:2})),h('div',{className:'fg'},h('label',{className:'lbl'},'Progress'),h('textarea',{className:'txa',value:ftc,onChange:e=>setFtc(e.target.value),rows:2})),h('div',{className:'fg'},h('label',{className:'lbl'},'Replanting?'),h('div',{className:'rg'},['no','yes'].map(v=>h('label',{key:v,className:`ro ${frp===v?'sel':''}`,onClick:()=>setFrp(v)},h('input',{type:'radio'}),v==='yes'?'\ud83d\udfe0 Yes':'\u2705 No')))),h('div',{className:'fg'},h('label',{className:'lbl'},'Recovered?'),h('div',{className:'rg'},['no','yes'].map(v=>h('label',{key:v,className:`ro ${frc===v?'sel':''}`,onClick:()=>setFrc(v)},h('input',{type:'radio'}),v==='yes'?'\u2705 Yes':'\ud83e\udd12 No'))))),
+sF==='flowering'&&h(React.Fragment,null,h('div',{className:'fg'},h('label',{className:'lbl'},'Status'),h('div',{className:'rg'},[['no','None'],['some','\ud83c\udf38 Some'],['heavy','\ud83c\udf38\ud83c\udf38 Heavy']].map(([v,l])=>h('label',{key:v,className:`ro ${ffs===v?'sel':''}`,onClick:()=>setFfs(v)},h('input',{type:'radio'}),l)))),h('div',{className:'fg'},h('label',{className:'lbl'},'Notes'),h('textarea',{className:'txa',value:fn,onChange:e=>setFn(e.target.value),rows:2}))),
+sF==='fruiting'&&h(React.Fragment,null,h('div',{className:'fg'},h('label',{className:'lbl'},'Status'),h('div',{className:'rg'},[['no','None'],['some','\ud83c\udf48 Some'],['many','\ud83c\udf48\ud83c\udf48 Many']].map(([v,l])=>h('label',{key:v,className:`ro ${ffrs===v?'sel':''}`,onClick:()=>setFfrs(v)},h('input',{type:'radio'}),l)))),h('div',{className:'fg'},h('label',{className:'lbl'},'Harvest (kg)'),h('input',{className:'inp',type:'number',value:fhk,onChange:e=>setFhk(e.target.value),inputMode:'decimal'})),h('div',{className:'fg'},h('label',{className:'lbl'},'Grade'),h('div',{className:'rg'},['A','B','C','Reject'].map(v=>h('label',{key:v,className:`ro ${fhg===v?'sel':''}`,onClick:()=>setFhg(v)},h('input',{type:'radio'}),v)))),h('div',{className:'fg'},h('label',{className:'lbl'},'Notes'),h('textarea',{className:'txa',value:fn,onChange:e=>setFn(e.target.value),rows:2}))),
+h('div',{className:'fg'},h('label',{className:'lbl'},'Photos'),h(PU,{photos:fp,setPhotos:setFp})),
+gps&&h('p',{style:{fontSize:11,color:'var(--b6)',marginBottom:8}},'\ud83d\udccd GPS will be captured on save'),
+h('div',{style:{display:'flex',gap:7,marginTop:4}},h('button',{className:'btn bgr',style:{flex:1},onClick:rF},'Cancel'),h('button',{className:'btn bg',style:{flex:1},onClick:()=>subLog(sF)},eId?'Update':'Save')))))};
+
+return h('div',null,Hdr(),pg==='dash'&&Dash(),pg==='browse'&&Brw(),pg==='tree'&&Det(),pg==='alerts'&&Alrt(),pg==='reports'&&Rpt(),pg==='settings'&&Sttg(),Nav(),FM(),
+cD&&h('div',{className:'cd',onClick:()=>setCD(null)},h('div',{className:'cb',onClick:e=>e.stopPropagation()},h('p',{style:{fontSize:14,fontWeight:600,marginBottom:14}},'Delete this log?'),h('div',{style:{display:'flex',gap:7}},h('button',{className:'btn bgr bf',onClick:()=>setCD(null)},'Cancel'),h('button',{className:'btn br bf',onClick:delLog},'Delete')))),
+toast&&h('div',{className:'to',key:toast,onAnimationEnd:()=>setTimeout(()=>setToast(null),1500)},toast))}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>

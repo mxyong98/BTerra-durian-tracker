@@ -1,0 +1,11 @@
+{
+  "name": "Durian Tree Tracker",
+  "short_name": "Durian",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0fff4",
+  "theme_color": "#276749",
+  "icons": [
+    { "src": "https://em-content.zobj.net/source/apple/391/deciduous-tree_1f333.png", "sizes": "160x160", "type": "image/png" }
+  ]
+}
