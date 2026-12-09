@@ -1,4 +1,4 @@
-const CACHE = 'durian-v32';
+const CACHE = 'durian-v33';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html'])));
   self.skipWaiting();
