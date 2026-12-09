@@ -1,6 +1,6 @@
 {
-  "name": "Durian Tree Tracker",
-  "short_name": "Durian",
+  "name": "BTerra Tree Tracker",
+  "short_name": "BTerra Trees",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f0fff4",
